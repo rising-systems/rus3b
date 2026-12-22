@@ -1,0 +1,28 @@
+[package]
+name = "rus3b"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+
+[dependencies]
+anyhow = "1"
+aws-sigv4 = "1"
+base64 = "0.22"
+chrono = "0.4"
+aws-sdk-s3 = { version = "=1.96.0", default-features = false, features = ["rt-tokio", "rustls", "default-https-client"] }
+eframe = { version = "0.32", default-features = false, features = ["default_fonts", "glow", "wayland", "x11"] }
+keyring = { version = "3", features = ["sync-secret-service", "crypto-rust", "vendored"] }
+rfd = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "fs", "io-util", "macros"] }
+url = "2"
+mime_guess = "2"
+
+[profile.dev]
+debug = 0
+
+[profile.release]
+opt-level = 2
+strip = true

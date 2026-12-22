@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=rus3b
+GenericName=Rust S3 Browser
+Exec=rus3b
+Icon=rus3b
+Categories=Network;FileTransfer;
+Terminal=false
