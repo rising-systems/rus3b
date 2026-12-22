@@ -6,7 +6,7 @@ work=$(mktemp -d dist/.pack.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 app=$work/AppDir
 mkdir "$app"
-cp target/release/rus3b packaging/rus3b.desktop packaging/rus3b.png "$app/"
+cp LICENSE target/release/rus3b packaging/rus3b.desktop packaging/rus3b.png "$app/"
 ln -s rus3b "$app/AppRun"
 ln -s rus3b.png "$app/.DirIcon"
 runtime=$work/runtime

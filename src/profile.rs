@@ -99,7 +99,7 @@ impl Profile {
         self.secret = self
             .entry()?
             .get_password()
-            .context("Could not unlock profile in Secret Service")?;
+            .context("Could not unlock profile in the system credential store")?;
         Ok(())
     }
 
@@ -115,7 +115,7 @@ impl Profile {
         );
         self.entry()?
             .set_password(&self.secret)
-            .context("Could not save secret in Secret Service")?;
+            .context("Could not save secret in the system credential store")?;
         let mut public = self.clone();
         public.secret.clear();
         profiles.push(public);
@@ -136,9 +136,17 @@ impl Profile {
 }
 
 pub fn config_dir() -> Result<PathBuf> {
+    #[cfg(target_os = "linux")]
     let dir = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
-        .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".config")))
+        .filter(|path| path.is_absolute())
+        .or_else(|| std::env::home_dir().map(|home| home.join(".config")));
+    #[cfg(target_os = "macos")]
+    let dir = std::env::home_dir().map(|home| home.join("Library/Application Support"));
+    #[cfg(windows)]
+    let dir = std::env::var_os("APPDATA").map(PathBuf::from);
+    let dir = dir
+        .filter(|path| path.is_absolute())
         .context("No configuration directory")?;
     Ok(dir.join("rus3b"))
 }

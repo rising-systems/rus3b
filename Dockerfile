@@ -10,6 +10,7 @@ COPY packaging/rus3b.png ./packaging/
 COPY src ./src
 RUN touch src/main.rs && cargo test --locked --release && cargo build --locked --release
 COPY packaging ./packaging
+COPY LICENSE ./
 RUN sh packaging/appimage.sh
 
 FROM scratch AS artifact

@@ -100,7 +100,53 @@ fn destination(dir: &Path, key: &str) -> Result<PathBuf> {
         !matches!(name, "" | "." | "..") && !name.contains(['\\', '\0']),
         "Unsafe or empty file name"
     );
+    #[cfg(windows)]
+    ensure!(valid_windows_name(name), "Invalid Windows filename");
     Ok(dir.join(name))
+}
+
+#[cfg(any(windows, test))]
+fn valid_windows_name(name: &str) -> bool {
+    if name.ends_with([' ', '.'])
+        || name.contains([':', '<', '>', '"', '|', '?', '*'])
+        || name.chars().any(|c| c < ' ')
+    {
+        return false;
+    }
+    let stem = name
+        .split('.')
+        .next()
+        .unwrap_or_default()
+        .trim_end()
+        .to_ascii_uppercase();
+    if matches!(
+        stem.as_str(),
+        "CON" | "AUX" | "PRN" | "NUL" | "CONIN$" | "CONOUT$"
+    ) {
+        return false;
+    }
+    !matches!(
+        stem.strip_prefix("COM")
+            .or_else(|| stem.strip_prefix("LPT")),
+        Some("1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "¹" | "²" | "³")
+    )
+}
+
+#[test]
+fn windows_downloads_reject_devices_and_streams() {
+    for name in [
+        "C:other",
+        "file:stream",
+        "nul.txt",
+        "COM1",
+        "lpt².doc",
+        "aux .txt",
+        "name.",
+        "name ",
+    ] {
+        assert!(!valid_windows_name(name), "{name}");
+    }
+    assert!(valid_windows_name("company report.zip"));
 }
 
 async fn download(
@@ -134,6 +180,7 @@ async fn download(
         "Incomplete download"
     );
     file.flush().await?;
+    drop(file);
     progress.check()?;
     temp.persist_noclobber(path)?;
     Ok(())
